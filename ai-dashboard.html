@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Med Shield Role-Based Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+
+:root{
+  --green:#00843d;
+  --green-dark:#005f2a;
+  --green-light:#e7f6ee;
+  --grey-50:#f7f8f8;
+  --grey-100:#eef1f1;
+  --grey-200:#dde3e3;
+  --grey-500:#687577;
+  --text:#1d2528;
+  --card:#ffffff;
+  --red:#ef4444;
+  --orange:#f97316;
+  --yellow:#f5c542;
+  --blue:#3b82d6;
+  --purple:#8e44ad;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:var(--grey-50);
+  color:var(--text);
+}
+.topbar{
+  height:58px;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 26px;
+  border-bottom:1px solid var(--grey-200);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+.logo-mark{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:var(--green);
+  color:white;
+  display:grid;
+  place-items:center;
+  font-weight:bold;
+  font-size:22px;
+}
+.logo-text{
+  color:var(--green);
+  font-size:26px;
+  font-weight:700;
+  letter-spacing:-1px;
+}
+.divider{height:32px;width:1px;background:var(--grey-200)}
+.app-title{font-size:18px;font-weight:700}
+.user-area{
+  display:flex;
+  align-items:center;
+  gap:22px;
+}
+.bell{position:relative;font-size:22px;color:var(--green)}
+.badge{
+  position:absolute;
+  top:-8px;
+  right:-8px;
+  background:var(--green);
+  color:#fff;
+  border-radius:50%;
+  font-size:10px;
+  width:16px;
+  height:16px;
+  display:grid;
+  place-items:center;
+}
+.user{text-align:left;font-size:14px}
+.user small{display:block;color:var(--grey-500);font-size:12px}
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--green);
+  color:white;
+  display:grid;
+  place-items:center;
+  font-weight:bold;
+}
+.nav{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  background:linear-gradient(90deg,var(--green),var(--green-dark));
+  color:#fff;
+  height:58px;
+}
+.nav button{
+  border:0;
+  background:transparent;
+  color:#fff;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  border-right:1px solid rgba(255,255,255,.12);
+}
+.nav button.active,.nav button:hover{background:rgba(0,0,0,.15)}
+.nav span{margin-right:10px}
+main{padding:18px 22px 36px}
+.tile-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:16px;
+  margin-bottom:22px;
+}
+.tile{
+  background:var(--card);
+  border:1px solid var(--grey-200);
+  border-radius:8px;
+  min-height:170px;
+  padding:22px;
+  box-shadow:0 2px 8px rgba(0,0,0,.10);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.tile-main{display:flex;gap:18px;align-items:flex-start}
+.icon{
+  width:52px;height:52px;border-radius:9px;color:white;
+  display:grid;place-items:center;font-size:24px;font-weight:bold;
+}
+.icon.green{background:linear-gradient(135deg,#41b763,var(--green))}
+.icon.red{background:linear-gradient(135deg,#ff6b6b,#df2f2f)}
+.icon.blue{background:linear-gradient(135deg,#5aa0ee,#1f67bd)}
+.icon.purple{background:linear-gradient(135deg,#b56ee1,#7b36a1)}
+.tile h2{font-size:28px;margin:4px 0 4px}
+.tile p{margin:0;font-size:15px}
+.pill{
+  display:inline-block;
+  padding:7px 12px;
+  border-radius:10px;
+  font-weight:700;
+  font-size:12px;
+}
+.pill.green{background:#d8f2e5;color:#006b32}
+.pill.yellow{background:#fff1c9;color:#8a6500}
+.pill.red{background:#ffe1e1;color:#b00000}
+.tile-link{
+  text-align:right;
+  color:var(--green-dark);
+  font-weight:700;
+  font-size:13px;
+  cursor:pointer;
+}
+.cards{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:18px;
+  margin-bottom:20px;
+}
+.card{
+  background:#fff;
+  border:1px solid var(--grey-200);
+  border-radius:8px;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
+  padding:16px;
+}
+.card-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+.card h3{margin:0;font-size:18px}
+.view{color:var(--green-dark);font-weight:700;font-size:13px}
+.search{
+  width:100%;
+  border:1px solid var(--grey-200);
+  border-radius:5px;
+  padding:10px 12px;
+  margin-bottom:8px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+th{
+  text-align:left;
+  background:#fafafa;
+  color:#334;
+  font-size:12px;
+  padding:10px;
+  border-bottom:1px solid var(--grey-200);
+}
+td{
+  padding:11px 10px;
+  border-bottom:1px solid var(--grey-200);
+}
+tr:hover{background:#f4fbf7}
+.status-good{color:var(--green);font-weight:700}
+.status-low{color:var(--orange);font-weight:700}
+.alert-row{
+  display:grid;
+  grid-template-columns:28px 1fr 42px 50px;
+  gap:10px;
+  align-items:center;
+  padding:11px 6px;
+  border-bottom:1px solid var(--grey-200);
+}
+.alert-total{
+  display:flex;
+  justify-content:space-between;
+  padding:14px 6px 0;
+  font-size:16px;
+}
+.chart-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:18px;
+}
+.chart-flex{
+  display:grid;
+  grid-template-columns:170px 1fr;
+  align-items:center;
+  gap:10px;
+}
+.chart-flex canvas{
+  max-width:150px !important;
+  max-height:150px !important;
+  margin:auto;
+}
+.legend-row{
+  display:grid;
+  grid-template-columns:18px 1fr 55px 50px;
+  gap:8px;
+  margin:14px 0;
+  font-size:13px;
+}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:2px}
+footer{
+  border-top:1px solid var(--grey-200);
+  padding:20px 28px;
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+  color:#333;
+  background:#fff;
+}
+.page{display:none}
+.page.active{display:block}
+.nurse-controls{
+  display:flex;
+  gap:12px;
+  margin-bottom:12px;
+}
+.nurse-controls input{
+  border:1px solid var(--grey-200);
+  padding:10px;
+  border-radius:5px;
+  width:320px;
+}
+.sortable th{cursor:pointer}
+@media(max-width:1100px){
+  .tile-grid,.cards,.chart-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+  .tile-grid,.cards,.chart-grid,.chart-flex,.nav{grid-template-columns:1fr}
+  .nav{height:auto}
+  .nav button{padding:14px}
+}
+
+.role-switcher{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+}
+.role-switcher select{
+  border:1px solid var(--grey-200);
+  border-radius:6px;
+  padding:8px 12px;
+  background:#fff;
+  color:var(--text);
+  font-weight:700;
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo-mark">O</div>
+    <div class="logo-text">Omnicell</div>
+    <div class="divider"></div>
+    <div class="app-title" id="appTitle">Med Shield Nurse Safety Dashboard</div>
+  </div>
+  <div class="user-area">
+    <div class="bell">🔔<span class="badge" id="alertBadge">3</span></div>
+    <div class="role-switcher">
+      <label for="roleSelect">Role</label>
+      <select id="roleSelect" onchange="switchRole(this.value)">
+        <option value="nurse">Nurse</option>
+        <option value="pharmacist">Pharmacist</option>
+      </select>
+    </div>
+    <div class="user" id="welcomeText">Welcome, Nurse Emma Wilson<small>Nurse</small></div>
+    <div class="avatar" id="avatarText">EW</div>
+  </div>
+</header>
+
+<div id="nurse-dashboard">
+  <nav class="nav">
+    <button class="active" onclick="showPage('nurse-home',this,'nurse')"><span>🏠</span>Home</button>
+    <button onclick="showPage('nurse-patients',this,'nurse')"><span>👥</span>My Patients</button>
+    <button onclick="showPage('nurse-items',this,'nurse')"><span>💊</span>Dispensing Safety</button>
+    <button onclick="showPage('nurse-alerts',this,'nurse')"><span>⚠️</span>Safety Alerts</button>
+    <button onclick="showPage('nurse-schedule',this,'nurse')"><span>◷</span>Medication Schedule</button>
+  </nav>
+  <main>
+<section id="nurse-home" class="page active">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon green">👥</div><div><h2>5</h2><p>Assigned Patients</p></div></div><span class="pill green">Current shift</span><div class="tile-link" onclick="showPage('nurse-patients')">View patients →</div></div>
+    <div class="tile"><div class="tile-main"><div class="icon blue">◷</div><div><h2>18</h2><p>Medication Schedules</p></div></div><span class="pill yellow">4 due next hour</span><div class="tile-link" onclick="showPage('nurse-schedule')">View schedule →</div></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">⚠</div><div><h2>3</h2><p>Active Alerts & Allergies</p></div></div><span class="pill red">1 critical allergy</span><div class="tile-link" onclick="showPage('nurse-alerts')">Review alerts →</div></div>
+    <div class="tile"><div class="tile-main"><div class="icon green">✓</div><div><h2>94%</h2><p>Medication Administration Status</p></div></div><span class="pill green">On schedule</span><div class="tile-link">View status →</div></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">📊</div><div><h2>2</h2><p>Drug Interaction Warnings</p></div></div><span class="pill yellow">During dispensing</span><div class="tile-link" onclick="showPage('nurse-items')">View safety →</div></div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><h3>Assigned Patients</h3><span class="view">Role-based nurse list</span></div>
+      <input class="search" placeholder="⌕  Search assigned patients..." onkeyup="filterTable('nurse-patientTable', this.value)" />
+      <table id="nurse-patientTable">
+        <thead><tr><th>Patient Name</th><th>Room</th><th>Allergy</th><th>Next Medication</th></tr></thead>
+        <tbody>
+          <tr onclick="showPage('nurse-patients')"><td>John Anderson</td><td>Room 101</td><td><span class="pill red">Penicillin</span></td><td>08:00 AM <span class="pill yellow">Due Soon</span></td></tr>
+          <tr><td>Robert Williams</td><td>Room 103</td><td>None</td><td>10:00 AM</td></tr>
+          <tr><td>Linda Taylor</td><td>Room 110</td><td><span class="pill yellow">Sulfa</span></td><td>11:45 AM</td></tr>
+          <tr><td>George Martin</td><td>Room 112</td><td>None</td><td>01:15 PM</td></tr>
+          <tr><td>Nancy White</td><td>Room 115</td><td><span class="pill yellow">Latex</span></td><td>02:00 PM</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>Medication Schedules & Status</h3><span class="view">Today</span></div>
+      <input class="search" placeholder="⌕  Search medication schedules..." onkeyup="filterTable('nurse-orderTable', this.value)" />
+      <table id="nurse-orderTable">
+        <thead><tr><th>Medication</th><th>Patient</th><th>Due</th><th>Admin Status</th></tr></thead>
+        <tbody>
+          <tr><td>Insulin Glargine</td><td>John Anderson</td><td>08:00 AM</td><td class="status-low">Due Soon</td></tr>
+          <tr><td>Acetaminophen</td><td>Robert Williams</td><td>10:00 AM</td><td class="status-good">Scheduled</td></tr>
+          <tr><td>Furosemide</td><td>Linda Taylor</td><td>11:45 AM</td><td class="status-good">Scheduled</td></tr>
+          <tr><td>Atorvastatin</td><td>George Martin</td><td>01:15 PM</td><td class="status-good">Administered</td></tr>
+          <tr><td>Vancomycin</td><td>Nancy White</td><td>02:00 PM</td><td class="status-low">Verify</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>Active Safety Warnings</h3><span class="view">Dispensing checks</span></div>
+      <div class="alert-row"><span>🚨</span><span>Allergy Warnings</span><b>1</b><span>(33%)</span></div>
+      <div class="alert-row"><span>💊</span><span>Drug Interaction Warnings</span><b>2</b><span>(67%)</span></div>
+      <div class="alert-row"><span>⛔</span><span>Blocked Dispenses</span><b>1</b><span>High</span></div>
+      <div class="alert-row"><span>📨</span><span>Pharmacist Notifications</span><b>1</b><span>Sent</span></div>
+      <div class="alert-row"><span>📊</span><span>Patient Anomaly Insights</span><b>2</b><span>Open</span></div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-header"><h3>Patient-Specific Anomaly Insights</h3><span class="view">View report →</span></div>
+      <div class="chart-flex"><canvas id="nurse-categoryChart"></canvas><div id="nurse-categoryLegend"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Medication Administration Status</h3><span class="view">View report →</span></div>
+      <div class="chart-flex"><canvas id="nurse-scheduleChart"></canvas><div id="nurse-scheduleLegend"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="nurse-patients" class="page">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon green">👥</div><div><h2>5</h2><p>Assigned Patients</p></div></div><span class="pill green">My shift</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon green">💊</div><div><h2>7</h2><p>Administered Today</p></div></div><span class="pill green">Completed</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon blue">◷</div><div><h2>4</h2><p>Upcoming Doses</p></div></div><span class="pill yellow">Next hour</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">⚠</div><div><h2>1</h2><p>Allergy Alert</p></div></div><span class="pill red">Review</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">📊</div><div><h2>Low</h2><p>Anomaly Risk</p></div></div><span class="pill green">Stable</span></div>
+  </div>
+  <div class="cards">
+    <div class="card" style="grid-column:span 2">
+      <div class="card-header"><h3>Patient Medication Activity</h3></div>
+      <table>
+        <thead><tr><th>Patient</th><th>Medication</th><th>Administered Date/Time</th><th>Next Schedule</th><th>Alert</th></tr></thead>
+        <tbody>
+          <tr><td>John Anderson</td><td>Insulin Glargine</td><td>2026-05-13 08:00 AM</td><td>2026-05-13 08:00 PM</td><td>Allergy</td></tr>
+          <tr><td>Robert Williams</td><td>Acetaminophen</td><td>2026-05-13 09:15 AM</td><td>2026-05-13 09:15 PM</td><td>None</td></tr>
+          <tr><td>Linda Taylor</td><td>Furosemide</td><td>2026-05-13 10:30 AM</td><td>2026-05-13 10:30 PM</td><td>Expiration Watch</td></tr>
+          <tr><td>George Martin</td><td>Atorvastatin</td><td>2026-05-13 11:00 AM</td><td>2026-05-14 11:00 AM</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card"><div class="card-header"><h3>Patient Anomaly Dot Graph</h3></div><canvas id="nurse-dotChart"></canvas></div>
+  </div>
+</section>
+
+<section id="nurse-items" class="page">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon green">▣</div><div><h2>5</h2><p>Items Used Today</p></div></div><span class="pill green">Mapped orders</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">!</div><div><h2>2</h2><p>Low Stock</p></div></div><span class="pill yellow">Notify pharmacy</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon blue">☑</div><div><h2>18</h2><p>Associated Orders</p></div></div><span class="pill yellow">4 due next hour</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">📦</div><div><h2>4</h2><p>Categories</p></div></div><span class="pill green">Active</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">⌛</div><div><h2>1</h2><p>Expiration Alert</p></div></div><span class="pill yellow">Monitor</span></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Drug Interaction Warnings During Dispensing</h3></div>
+    <table>
+      <thead><tr><th>Medication</th><th>Patient</th><th>Interaction / Allergy Risk</th><th>Severity</th><th>Dispense State</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr onclick="openPopup('Insulin Glargine')"><td>Insulin Glargine</td><td>John Anderson</td><td>None detected</td><td>Low</td><td class="status-good">SAFE</td><td>Allow</td></tr>
+        <tr onclick="openPopup('Acetaminophen')"><td>Acetaminophen</td><td>Robert Williams</td><td>Duplicate therapy watch</td><td>Moderate</td><td class="status-low">VERIFY</td><td>Review</td></tr>
+        <tr onclick="openPopup('Furosemide')"><td>Furosemide</td><td>Linda Taylor</td><td>Sulfa allergy watch</td><td>Moderate</td><td class="status-low">VERIFY</td><td>Notify Pharmacist</td></tr>
+        <tr onclick="openPopup('Vancomycin')"><td>Vancomycin</td><td>Nancy White</td><td>High-risk interaction</td><td>High</td><td class="status-low">BLOCKED</td><td>Cancel / Notify</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="nurse-alerts" class="page">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon red">🚨</div><div><h2>1</h2><p>Allergy Alert</p></div></div><span class="pill red">Critical</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">⌛</div><div><h2>1</h2><p>Expiration Alert</p></div></div><span class="pill yellow">Medium</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon blue">📅</div><div><h2>1</h2><p>Schedule Alert</p></div></div><span class="pill yellow">Due soon</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">📦</div><div><h2>0</h2><p>Stock Alerts</p></div></div><span class="pill green">Clear</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">📊</div><div><h2>0</h2><p>Anomaly Alerts</p></div></div><span class="pill green">Clear</span></div>
+  </div>
+  <div class="chart-grid">
+    <div class="card"><div class="card-header"><h3>My Alert Percentages</h3></div><canvas id="nurse-alertPercentChart"></canvas></div>
+    <div class="card"><div class="card-header"><h3>Alert Details</h3></div>
+      <table><thead><tr><th>Patient</th><th>Alert Type</th><th>Severity</th><th>Action</th></tr></thead>
+      <tbody><tr><td>John Anderson</td><td>Allergy</td><td>Critical</td><td>Hold and verify</td></tr>
+      <tr><td>Linda Taylor</td><td>Expiration</td><td>Medium</td><td>Replace item</td></tr>
+      <tr><td>John Anderson</td><td>Schedule</td><td>Medium</td><td>Admin due soon</td></tr></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="nurse-schedule" class="page">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon blue">◷</div><div><h2>4</h2><p>Due Next Hour</p></div></div><span class="pill yellow">Prepare</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon green">✓</div><div><h2>7</h2><p>Completed</p></div></div><span class="pill green">Today</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">!</div><div><h2>0</h2><p>Missed</p></div></div><span class="pill green">No misses</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">↔</div><div><h2>2</h2><p>Transfers</p></div></div><span class="pill yellow">Monitor</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon green">📋</div><div><h2>18</h2><p>Total Orders</p></div></div><span class="pill green">Assigned</span></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Medication Schedule</h3></div>
+    <table>
+      <thead><tr><th>Time</th><th>Patient</th><th>Medication</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>08:00 AM</td><td>John Anderson</td><td>Insulin Glargine</td><td class="status-low">Due Soon</td></tr>
+        <tr><td>10:00 AM</td><td>Robert Williams</td><td>Acetaminophen</td><td class="status-good">Scheduled</td></tr>
+        <tr><td>11:45 AM</td><td>Linda Taylor</td><td>Furosemide</td><td class="status-good">Scheduled</td></tr>
+        <tr><td>01:15 PM</td><td>George Martin</td><td>Atorvastatin</td><td class="status-good">Scheduled</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+</div>
+
+<div id="pharmacist-dashboard" style="display:none">
+  <nav class="nav">
+    <button class="active" onclick="showPage('pharm-home',this,'pharm')"><span>🏠</span>Home</button>
+    <button onclick="showPage('pharm-patients',this,'pharm')"><span>⚕️</span>Clinical Review</button>
+    <button onclick="showPage('pharm-items',this,'pharm')"><span>📦</span>Inventory</button>
+    <button onclick="showPage('pharm-nurses',this,'pharm')"><span>🔍</span>Diversion</button>
+    <button onclick="showPage('pharm-alerts',this,'pharm')"><span>⚠️</span>Safety Alerts</button>
+    <button onclick="showPage('pharm-reports',this,'pharm')"><span>📋</span>Audit Logs</button>
+    <button onclick="showPage('pharm-admin',this,'pharm')"><span>📊</span>Analytics</button>
+  </nav>
+  <main>
+<section id="pharm-home" class="page active">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon red">⚠</div><div><h2>18</h2><p>Drug Interaction Alerts</p></div></div><span class="pill red">7 High Severity</span><div class="tile-link" onclick="showPage('pharm-alerts')">Analyze severity →</div></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">💊</div><div><h2>24</h2><p>High-Alert Medications</p></div></div><span class="pill yellow">6 require review</span><div class="tile-link" onclick="showPage('pharm-patients')">Monitor →</div></div>
+    <div class="tile"><div class="tile-main"><div class="icon blue">🔍</div><div><h2>5</h2><p>Diversion Signals</p></div></div><span class="pill red">2 Critical</span><div class="tile-link" onclick="showPage('pharm-nurses')">Investigate →</div></div>
+    <div class="tile"><div class="tile-main"><div class="icon green">📦</div><div><h2>91%</h2><p>Inventory Health</p></div></div><span class="pill yellow">8 low stock</span><div class="tile-link" onclick="showPage('pharm-items')">View trends →</div></div>
+    <div class="tile"><div class="tile-main"><div class="icon green">📋</div><div><h2>42</h2><p>Overrides Logged</p></div></div><span class="pill yellow">12 need approval</span><div class="tile-link" onclick="showPage('pharm-reports')">Review logs →</div></div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><h3>Drug Interaction Severity Analysis</h3><span class="view">AI Alert Service</span></div>
+      <input class="search" placeholder="⌕  Search patient, drug, or severity..." />
+      <table>
+        <thead><tr><th>Patient</th><th>Medication Pair</th><th>Severity</th><th>Recommendation</th></tr></thead>
+        <tbody>
+          <tr><td>John Anderson</td><td>Warfarin + Aspirin</td><td><span class="pill red">High</span></td><td>Block / Pharmacist review</td></tr>
+          <tr><td>Mary Johnson</td><td>Lisinopril + Potassium</td><td><span class="pill yellow">Moderate</span></td><td>Monitor labs</td></tr>
+          <tr><td>Robert Williams</td><td>Metformin + Contrast</td><td><span class="pill red">High</span></td><td>Hold medication</td></tr>
+          <tr><td>Patricia Brown</td><td>Furosemide + Digoxin</td><td><span class="pill yellow">Moderate</span></td><td>Verify dose</td></tr>
+          <tr><td>Michael Davis</td><td>Acetaminophen + Alcohol Risk</td><td><span class="pill green">Low</span></td><td>Proceed with caution</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>High-Alert Medication Monitoring</h3><span class="view">Cabinet safety</span></div>
+      <input class="search" placeholder="⌕  Search medication..." />
+      <table>
+        <thead><tr><th>Medication</th><th>Class</th><th>Dispenses</th><th>Risk Status</th></tr></thead>
+        <tbody>
+          <tr><td>Insulin Glargine</td><td>Endocrine</td><td>24</td><td class="status-low">High Alert</td></tr>
+          <tr><td>Heparin</td><td>Anticoagulant</td><td>18</td><td class="status-low">High Alert</td></tr>
+          <tr><td>Morphine</td><td>Opioid</td><td>20</td><td class="status-low">Controlled</td></tr>
+          <tr><td>Potassium Chloride</td><td>Electrolyte</td><td>12</td><td class="status-low">High Alert</td></tr>
+          <tr><td>Vancomycin</td><td>Antibiotic</td><td>8</td><td class="status-good">Review Complete</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>Diversion Detection Insights</h3><span class="view">Behavior anomaly</span></div>
+      <div class="alert-row"><span>🔍</span><span>Unusual Controlled Withdrawals</span><b>2</b><span>High</span></div>
+      <div class="alert-row"><span>🕘</span><span>After-hours Dispense Pattern</span><b>1</b><span>Med</span></div>
+      <div class="alert-row"><span>↩</span><span>Missing Waste Documentation</span><b>4</b><span>Med</span></div>
+      <div class="alert-row"><span>📉</span><span>Patient Order Mismatch</span><b>1</b><span>High</span></div>
+      <div class="alert-total"><span>Total Diversion Signals</span><b>8</b></div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-header"><h3>Inventory and Dispensing Trends</h3><span class="view">View full report →</span></div>
+      <div class="chart-flex"><canvas id="pharm-catChart"></canvas><div id="pharm-catLegend"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Override and Compliance Status</h3><span class="view">View full report →</span></div>
+      <div class="chart-flex"><canvas id="pharm-scheduleChart"></canvas><div id="pharm-scheduleLegend"></div></div>
+      <div style="text-align:center;font-size:16px;margin-top:8px">Total Orders <b style="margin-left:40px">126</b></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>System-wide Medication Safety Analytics</h3><span class="view">View full report →</span></div>
+      <div class="chart-flex"><canvas id="pharm-severityChart"></canvas><div id="pharm-severityLegend"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pharm-patients" class="page">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon red">⚠</div><div><h2>7</h2><p>High Severity DDIs</p></div></div><span class="pill red">Requires review</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">💊</div><div><h2>24</h2><p>High-Alert Medications</p></div></div><span class="pill yellow">Active orders</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon blue">🔬</div><div><h2>12</h2><p>Clinical Reviews</p></div></div><span class="pill yellow">Pending</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon green">✓</div><div><h2>30</h2><p>Cleared Alerts</p></div></div><span class="pill green">Today</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">⛔</div><div><h2>3</h2><p>Blocked Dispenses</p></div></div><span class="pill red">Hard stop</span></div>
+  </div>
+  <div class="cards">
+    <div class="card" style="grid-column:span 2"><div class="card-header"><h3>Drug Interaction Severity Review Queue</h3></div>
+      <table><thead><tr><th>Patient</th><th>Interaction</th><th>Severity</th><th>AI Recommendation</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>John Anderson</td><td>Warfarin + Aspirin</td><td>High</td><td>Block dispense</td><td>Pending pharmacist</td></tr>
+        <tr><td>Robert Williams</td><td>Metformin + Contrast</td><td>High</td><td>Hold medication</td><td>Escalated</td></tr>
+        <tr><td>Mary Johnson</td><td>Lisinopril + Potassium</td><td>Moderate</td><td>Monitor potassium</td><td>In review</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><div class="card-header"><h3>Severity Distribution</h3></div><canvas id="pharm-patientDotChart"></canvas></div>
+  </div>
+</section>
+
+<section id="pharm-items" class="page">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon green">📦</div><div><h2>91%</h2><p>Inventory Health</p></div></div><span class="pill green">Stable</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">!</div><div><h2>8</h2><p>Low Stock Items</p></div></div><span class="pill red">Reorder needed</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon blue">↔</div><div><h2>126</h2><p>Dispensing Events</p></div></div><span class="pill yellow">20 due next hour</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">📈</div><div><h2>14%</h2><p>Usage Increase</p></div></div><span class="pill yellow">Antibiotics</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">⌛</div><div><h2>5</h2><p>Expiration Risks</p></div></div><span class="pill yellow">Monitor</span></div>
+  </div>
+  <div class="card"><div class="card-header"><h3>Inventory and Dispensing Trends</h3></div>
+    <table><thead><tr><th>Item</th><th>Category</th><th>On Hand</th><th>7-Day Usage</th><th>Trend</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td>Vancomycin 1g</td><td>Antibiotic</td><td>8</td><td>42</td><td class="status-low">Increasing</td><td>Reorder / review expiration</td></tr>
+      <tr><td>Insulin Glargine</td><td>High Alert</td><td>24</td><td>51</td><td class="status-good">Stable</td><td>Monitor</td></tr>
+      <tr><td>Morphine</td><td>Controlled</td><td>20</td><td>38</td><td class="status-low">Spike</td><td>Diversion review</td></tr>
+      <tr><td>Heparin</td><td>High Alert</td><td>16</td><td>27</td><td class="status-good">Stable</td><td>Continue</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="pharm-nurses" class="page">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon blue">🔍</div><div><h2>8</h2><p>Diversion Signals</p></div></div><span class="pill red">2 critical</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">💊</div><div><h2>14</h2><p>Controlled Dispenses</p></div></div><span class="pill yellow">Past 24 hrs</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">↩</div><div><h2>4</h2><p>Waste Exceptions</p></div></div><span class="pill red">Needs review</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon blue">🕘</div><div><h2>3</h2><p>After-hours Events</p></div></div><span class="pill yellow">Monitor</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon green">✓</div><div><h2>83%</h2><p>Compliance Score</p></div></div><span class="pill yellow">Below target</span></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Diversion Detection Insights</h3><span class="view">Click headers to sort</span></div>
+    <div class="nurse-controls"><input id="pharm-nurseFilter" onkeyup="filterNurses()" placeholder="Filter by nurse, medication, signal, or status..." /></div>
+    <table id="pharm-nurseTable" class="sortable">
+      <thead><tr><th onclick="sortTable(0)">User</th><th onclick="sortTable(1)">Medication</th><th onclick="sortTable(2)">Signal</th><th onclick="sortTable(3)">Status</th></tr></thead>
+      <tbody>
+        <tr><td>Emma Wilson</td><td>Morphine</td><td>Unusual withdrawal pattern</td><td>Investigate</td></tr>
+        <tr><td>Sarah Patel</td><td>Hydromorphone</td><td>Waste documentation missing</td><td>Pending review</td></tr>
+        <tr><td>Michael Brown</td><td>Fentanyl</td><td>After-hours access spike</td><td>Escalated</td></tr>
+        <tr><td>Daniel Green</td><td>Oxycodone</td><td>Patient order mismatch</td><td>Investigate</td></tr>
+        <tr><td>Emma Wilson</td><td>Morphine</td><td>Override frequency anomaly</td><td>Pending review</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="pharm-alerts" class="page">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon red">🚨</div><div><h2>6</h2><p>Allergy Alerts</p></div></div><span class="pill red">33%</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">⌛</div><div><h2>5</h2><p>Expiration Alerts</p></div></div><span class="pill yellow">28%</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon blue">📅</div><div><h2>4</h2><p>Schedule Alerts</p></div></div><span class="pill yellow">22%</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">📦</div><div><h2>2</h2><p>Stock Alerts</p></div></div><span class="pill green">11%</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">📊</div><div><h2>1</h2><p>Anomaly Alert</p></div></div><span class="pill red">6%</span></div>
+  </div>
+  <div class="chart-grid">
+    <div class="card"><div class="card-header"><h3>Alert Percentages</h3></div><canvas id="pharm-alertPercentChart"></canvas></div>
+    <div class="card"><div class="card-header"><h3>System-wide Medication Safety Analytics</h3></div><canvas id="pharm-alertSeverityPageChart"></canvas></div>
+    <div class="card"><div class="card-header"><h3>Alert Details</h3></div><table><thead><tr><th>Alert Type</th><th>Count</th><th>Percentage</th></tr></thead><tbody><tr><td>Allergy</td><td>6</td><td>33%</td></tr><tr><td>Expiration</td><td>5</td><td>28%</td></tr><tr><td>Schedule</td><td>4</td><td>22%</td></tr><tr><td>Stock</td><td>2</td><td>11%</td></tr><tr><td>Anomaly</td><td>1</td><td>6%</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<section id="pharm-reports" class="page">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon green">📋</div><div><h2>42</h2><p>Overrides Logged</p></div></div><span class="pill yellow">12 pending approval</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon red">⛔</div><div><h2>3</h2><p>Hard Stops</p></div></div><span class="pill red">Blocked</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon blue">👤</div><div><h2>8</h2><p>Users Audited</p></div></div><span class="pill green">Current shift</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">🕘</div><div><h2>24h</h2><p>Audit Window</p></div></div><span class="pill green">Active</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon green">✓</div><div><h2>87%</h2><p>Compliance Rate</p></div></div><span class="pill yellow">Needs review</span></div>
+  </div>
+  <div class="card"><div class="card-header"><h3>Override and Compliance Audit Logs</h3></div>
+    <table><thead><tr><th>Timestamp</th><th>User</th><th>Medication</th><th>Alert</th><th>Action</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>08:12 AM</td><td>Emma Wilson</td><td>Insulin</td><td>High-alert med</td><td>Override</td><td>Provider confirmed dose</td></tr>
+      <tr><td>09:05 AM</td><td>Michael Brown</td><td>Warfarin</td><td>DDI high</td><td>Blocked</td><td>Pharmacist review required</td></tr>
+      <tr><td>10:18 AM</td><td>Sarah Patel</td><td>Morphine</td><td>Diversion signal</td><td>Escalated</td><td>Waste mismatch</td></tr>
+      <tr><td>11:30 AM</td><td>Daniel Green</td><td>Vancomycin</td><td>Expiration warning</td><td>Cancelled</td><td>Expired item removed</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="pharm-admin" class="page">
+  <div class="tile-grid">
+    <div class="tile"><div class="tile-main"><div class="icon red">⚠</div><div><h2>18</h2><p>Total Safety Alerts</p></div></div><span class="pill red">System-wide</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon purple">💊</div><div><h2>24</h2><p>High-Alert Meds</p></div></div><span class="pill yellow">Monitored</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon blue">🔍</div><div><h2>8</h2><p>Diversion Signals</p></div></div><span class="pill red">Open</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon green">📦</div><div><h2>91%</h2><p>Inventory Health</p></div></div><span class="pill green">Stable</span></div>
+    <div class="tile"><div class="tile-main"><div class="icon green">✓</div><div><h2>87%</h2><p>Compliance</p></div></div><span class="pill yellow">Improving</span></div>
+  </div>
+  <div class="chart-grid">
+    <div class="card"><div class="card-header"><h3>System-wide Medication Safety Analytics</h3></div><canvas id="pharm-alertPercentChart"></canvas></div>
+    <div class="card"><div class="card-header"><h3>Severity Mix</h3></div><canvas id="pharm-alertSeverityPageChart"></canvas></div>
+    <div class="card"><div class="card-header"><h3>Safety KPI Summary</h3></div>
+      <table><thead><tr><th>KPI</th><th>Value</th><th>Status</th></tr></thead>
+      <tbody><tr><td>Blocked Unsafe Dispenses</td><td>3</td><td>Active prevention</td></tr><tr><td>Pharmacist Reviews</td><td>12</td><td>Pending</td></tr><tr><td>Expired Stock Prevented</td><td>5</td><td>Blocked</td></tr><tr><td>DDI Review Completion</td><td>78%</td><td>In progress</td></tr></tbody></table>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<footer>
+  <span>© 2024 Omnicell, Inc. All rights reserved.</span>
+  <span>Med Shield Role-Based AI Dashboard v1.0</span>
+  <span>Privacy Policy &nbsp;&nbsp;&nbsp; Terms of Use &nbsp;&nbsp;&nbsp; Support</span>
+</footer>
+
+<div id="popup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;place-items:center">
+  <div style="background:#fff;border-radius:10px;width:420px;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.25)">
+    <h2 id="popupTitle" style="margin-top:0;color:var(--green)">Drug Information</h2>
+    <p>Drug information will be displayed here.</p>
+    <p>This section can later be integrated with medication reference data.</p>
+    <button onclick="closePopup()" style="background:var(--green);color:#fff;border:0;border-radius:6px;padding:10px 16px;font-weight:700">Close</button>
+  </div>
+</div>
+
+<script>
+function switchRole(role){
+  const isNurse = role === 'nurse';
+  document.getElementById('nurse-dashboard').style.display = isNurse ? '' : 'none';
+  document.getElementById('pharmacist-dashboard').style.display = isNurse ? 'none' : '';
+  document.getElementById('appTitle').textContent = isNurse ? 'Med Shield Nurse Safety Dashboard' : 'Med Shield Pharmacist Safety Dashboard';
+  document.getElementById('welcomeText').innerHTML = isNurse ? 'Welcome, Nurse Emma Wilson<small>Nurse</small>' : 'Welcome, Pharmacist<small>Pharmacist / Safety Reviewer</small>';
+  document.getElementById('avatarText').textContent = isNurse ? 'EW' : 'PH';
+  document.getElementById('alertBadge').textContent = isNurse ? '3' : '5';
+}
+
+function showPage(id, btn, role){
+  const root = role === 'pharm' ? document.getElementById('pharmacist-dashboard') : document.getElementById('nurse-dashboard');
+  root.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn){
+    root.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+}
+
+function filterTable(tableId, value){
+  const filter=value.toUpperCase();
+  document.querySelectorAll('#'+tableId+' tbody tr').forEach(row=>{
+    row.style.display=row.textContent.toUpperCase().includes(filter)?'':'none';
+  });
+}
+
+function openPopup(name){
+  document.getElementById('popupTitle').textContent = name + ' - Drug Information';
+  document.getElementById('popup').style.display='grid';
+}
+function closePopup(){document.getElementById('popup').style.display='none'}
+
+function filterNurses(){
+  const nurseInput = document.getElementById('pharm-nurseFilter') || document.getElementById('nurse-nurseFilter');
+  if(!nurseInput) return;
+  const filter=nurseInput.value.toUpperCase();
+  const table = document.getElementById('pharm-nurseTable') || document.getElementById('nurse-nurseTable');
+  if(!table) return;
+  table.querySelectorAll('tbody tr').forEach(row=>{
+    row.style.display=row.textContent.toUpperCase().includes(filter)?'':'none';
+  });
+}
+
+let sortDir={};
+function sortTable(n){
+  const table = document.getElementById('pharm-nurseTable') || document.getElementById('nurse-nurseTable');
+  if(!table) return;
+  const tbody=table.tBodies[0];
+  const rows=Array.from(tbody.rows);
+  sortDir[n]=!sortDir[n];
+  rows.sort((a,b)=>{
+    const x=a.cells[n].textContent.toLowerCase();
+    const y=b.cells[n].textContent.toLowerCase();
+    return sortDir[n] ? x.localeCompare(y) : y.localeCompare(x);
+  });
+  rows.forEach(r=>tbody.appendChild(r));
+}
+
+const colors=['#2faf5a','#8cc65f','#4f93d9','#9b59b6','#f4c542','#d5d8dc'];
+function legend(el, labels, data, colors){
+  const total=data.reduce((a,b)=>a+b,0);
+  document.getElementById(el).innerHTML=labels.map((l,i)=>`<div class="legend-row"><span class="dot" style="background:${colors[i]}"></span><span>${l}</span><span>${data[i]}</span><span>(${Math.round(data[i]/total*100)}%)</span></div>`).join('');
+}
+
+new Chart(document.getElementById('nurse-categoryChart'),{type:'doughnut',data:{labels:['Endocrine','Analgesic','Diuretic','Cardio','Antibiotic'],datasets:[{data:[5,4,3,4,2],backgroundColor:colors,borderWidth:0}]},options:{plugins:{legend:{display:false}},cutout:'56%'}});
+legend('nurse-categoryLegend',['Endocrine','Analgesic','Diuretic','Cardio','Antibiotic'],[5,4,3,4,2],colors);
+new Chart(document.getElementById('nurse-scheduleChart'),{type:'doughnut',data:{labels:['On Time','Late','Missed'],datasets:[{data:[17,1,0],backgroundColor:['#2faf5a','#f4c542','#ef4444'],borderWidth:0}]},options:{plugins:{legend:{display:false}},cutout:'62%'}});
+legend('nurse-scheduleLegend',['On Time','Late','Missed'],[17,1,0],['#2faf5a','#f4c542','#ef4444']);
+new Chart(document.getElementById('nurse-dotChart'),{type:'scatter',data:{datasets:[{label:'Patient Drug Category Usage',data:[{x:1,y:2},{x:2,y:3},{x:3,y:2},{x:4,y:5},{x:5,y:1}],backgroundColor:'#00843d'}]},options:{scales:{x:{title:{display:true,text:'Patient'}},y:{title:{display:true,text:'Medication Count'}}}}});
+new Chart(document.getElementById('nurse-alertPercentChart'),{type:'bar',data:{labels:['Allergy','Expiration','Schedule','Stock','Anomaly'],datasets:[{label:'Count',data:[1,1,1,0,0],backgroundColor:['#ef4444','#f97316','#f4c542','#4f93d9','#9b59b6']}]},options:{plugins:{legend:{display:false}}}});
+
+new Chart(document.getElementById('pharm-catChart'),{type:'doughnut',data:{labels:['Cardiovascular','Endocrine','Antibiotics','Analgesics','GI Agents','Others'],datasets:[{data:[32,25,20,18,15,16],backgroundColor:colors,borderWidth:0}]},options:{plugins:{legend:{display:false}},cutout:'56%'}});
+legend('pharm-catLegend',['Cardiovascular','Endocrine','Antibiotics','Analgesics','GI Agents','Others'],[32,25,20,18,15,16],colors);
+new Chart(document.getElementById('pharm-scheduleChart'),{type:'doughnut',data:{labels:['On Time','Late','Missed'],datasets:[{data:[114,9,3],backgroundColor:['#2faf5a','#f4c542','#ef4444'],borderWidth:0}]},options:{plugins:{legend:{display:false},tooltip:{enabled:true}},cutout:'62%'}});
+legend('pharm-scheduleLegend',['On Time','Late','Missed'],[114,9,3],['#2faf5a','#f4c542','#ef4444']);
+new Chart(document.getElementById('pharm-severityChart'),{type:'doughnut',data:{labels:['Critical','High','Medium','Low'],datasets:[{data:[7,6,3,2],backgroundColor:['#ef4444','#f97316','#f4c542','#4f93d9'],borderWidth:0}]},options:{plugins:{legend:{display:false}},cutout:'56%'}});
+legend('pharm-severityLegend',['Critical','High','Medium','Low'],[7,6,3,2],['#ef4444','#f97316','#f4c542','#4f93d9']);
+new Chart(document.getElementById('pharm-patientDotChart'),{type:'scatter',data:{datasets:[{label:'Drug Category Usage',data:[{x:1,y:2},{x:2,y:4},{x:3,y:3},{x:4,y:9}],backgroundColor:'#00843d'}]},options:{scales:{x:{title:{display:true,text:'Category'}},y:{title:{display:true,text:'Administration Count'}}}}});
+new Chart(document.getElementById('pharm-alertPercentChart'),{type:'bar',data:{labels:['Allergy','Expiration','Schedule','Stock','Anomaly'],datasets:[{label:'Count',data:[6,5,4,2,1],backgroundColor:['#ef4444','#f97316','#f4c542','#4f93d9','#9b59b6']}]},options:{plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('pharm-alertSeverityPageChart'),{type:'doughnut',data:{labels:['Critical','High','Medium','Low'],datasets:[{data:[7,6,3,2],backgroundColor:['#ef4444','#f97316','#f4c542','#4f93d9']}]},options:{cutout:'55%'}});
+</script>
+</body>
+</html>
